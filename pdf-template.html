@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>DL Logistic Solutions - Consignment Note</title>
+    <style>
+        :root {
+            --primary-color: #b71c1c;
+            --border-color: #333;
+            --bg-color: #fff;
+            --text-color: #000;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #fff;
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+            font-size: 12px;
+            /* Slightly smaller for PDF to fit A4 */
+        }
+
+        .container {
+            width: 100%;
+            max-width: 210mm;
+            margin: 0 auto;
+            border: 1px solid #ccc;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header-section {
+            text-align: center;
+            border-bottom: 2px solid var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+        }
+
+        .logo-text h1 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 2em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .logo-text p {
+            margin: 5px 0;
+            font-weight: bold;
+            color: #555;
+            letter-spacing: 1px;
+        }
+
+        .company-details p {
+            margin: 2px 0;
+            font-size: 0.9em;
+        }
+
+        .tax-header {
+            margin-top: 10px;
+            background: var(--primary-color);
+            color: white;
+            padding: 5px;
+        }
+
+        .tax-header h3 {
+            margin: 0;
+            font-size: 1.1em;
+        }
+
+        /* Grids */
+        .doc-info-grid,
+        .route-info-grid {
+            display: table;
+            /* Use table for PDF consistency */
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 10px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border-color);
+            padding: 5px;
+        }
+
+        .grid-row {
+            display: table-row;
+        }
+
+        .grid-cell {
+            display: table-cell;
+            width: 33%;
+            /* Approx */
+            padding: 5px;
+        }
+
+        .parties-grid {
+            display: table;
+            width: 100%;
+            border-spacing: 10px;
+            margin-bottom: 20px;
+        }
+
+        .party-box {
+            display: table-cell;
+            width: 48%;
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            vertical-align: top;
+        }
+
+        .party-box h3 {
+            margin-top: 0;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+            color: var(--primary-color);
+        }
+
+        /* Fields */
+        .field-group {
+            margin-bottom: 8px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 2px;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .value-box {
+            border-bottom: 1px dotted #000;
+            min-height: 18px;
+            font-weight: bold;
+        }
+
+        /* Table */
+        .items-section {
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+
+        th,
+        td {
+            border: 1px solid var(--border-color);
+            padding: 6px;
+            text-align: left;
+            font-size: 11px;
+        }
+
+        th {
+            background-color: #eee;
+            font-weight: bold;
+        }
+
+        /* Charges */
+        .charges-section {
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            padding: 10px;
+        }
+
+        .charges-grid {
+            display: table;
+            width: 100%;
+        }
+
+        .charges-row-wrapper {
+            display: table-row;
+        }
+
+        .charge-item {
+            display: table-cell;
+            padding: 5px;
+            width: 11%;
+            /* Distribute evenly */
+        }
+
+        .total-row .value-box,
+        .grand-total-row .value-box {
+            background-color: #f9f9f9;
+            border-bottom: 1px solid #000;
+        }
+
+        .grand-total-row label {
+            color: var(--primary-color);
+            font-size: 1.1em;
+        }
+
+        /* Payment & Liability */
+        .payment-liability-section {
+            display: table;
+            width: 100%;
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+
+        .payment-col {
+            display: table-cell;
+            width: 50%;
+            vertical-align: top;
+            padding: 5px;
+        }
+
+        .payment-liability-section h3 {
+            margin-top: 0;
+            font-size: 1em;
+            color: var(--primary-color);
+        }
+
+        /* Footer */
+        .form-footer {
+            margin-top: 20px;
+            border-top: 2px solid var(--border-color);
+            padding-top: 10px;
+        }
+
+        .signatures {
+            width: 100%;
+            margin-top: 40px;
+        }
+
+        .sig-box {
+            display: inline-block;
+            width: 45%;
+            border-top: 1px solid #000;
+            padding-top: 5px;
+            text-align: center;
+        }
+
+        .sig-right {
+            float: right;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header class="header-section">
+            <div class="logo-area">
+                <div class="logo-text">
+                    <h1>DL LOGISTIC SOLUTIONS</h1>
+                    <p>ONE STEP SOLUTIONS FOR LOGISTICS</p>
+                </div>
+            </div>
+            <div class="company-details">
+                <p># 304, Opp. KHB Colony, Near Karnataka Bank, Hunsur-Mercara Road, Hootagalli</p>
+                <p><strong>MYSORE-570018.</strong></p>
+                <p>Mob: 8970707766, E-mail: mysore.dllogisticsolutions@gmail.com</p>
+                <p><strong>PAN INDIA SERVICE FOR FTL/LCV/PART LOADS</strong></p>
+            </div>
+            <div class="tax-header">
+                <h3>TAX INVOICE BILL OF SUPPLY / CONSIGNMENT NOTE</h3>
+            </div>
+        </header>
+
+        <!-- Document Info -->
+        <section class="doc-info-grid">
+            <div class="grid-row">
+                <div class="grid-cell">
+                    <div class="field-group">
+                        <label>Consignment Note No / GR No:</label>
+                        <div class="value-box">
+                            <?= grNo ?>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-cell">
+                    <div class="field-group">
+                        <label>Date:</label>
+                        <div class="value-box">
+                            <?= data.date ?>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-cell">
+                    <div class="field-group">
+                        <label>E-Way Bill No:</label>
+                        <div class="value-box">
+                            <?= data.ewayBillNo ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="grid-row">
+                <div class="grid-cell">
+                    <div class="field-group">
+                        <label>Expiry Date:</label>
+                        <div class="value-box">
+                            <?= data.expiryDate ?>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-cell">
+                    <div class="field-group">
+                        <label>Invoice No:</label>
+                        <div class="value-box">
+                            <?= data.invoiceNo ?>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-cell">
+                    <div class="field-group">
+                        <label>Truck No:</label>
+                        <div class="value-box">
+                            <?= data.truckNo ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Route Info -->
+        <section class="route-info-grid">
+            <div class="grid-row">
+                <div class="grid-cell">
+                    <div class="field-group">
+                        <label>From:</label>
+                        <div class="value-box">
+                            <?= data.fromCity ?>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-cell">
+                    <div class="field-group">
+                        <label>To:</label>
+                        <div class="value-box">
+                            <?= data.toCity ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Parties -->
+        <section class="parties-grid">
+            <div class="party-box">
+                <h3>CONSIGNOR</h3>
+                <div class="field-group">
+                    <label>Name:</label>
+                    <div class="value-box">
+                        <?= data.consignorName ?>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label>Address:</label>
+                    <div class="value-box" style="height: auto; min-height: 40px; white-space: pre-wrap;">
+                        <?= data.consignorAddress ?>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label>Mobile:</label>
+                    <div class="value-box">
+                        <?= data.consignorMobile ?>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label>GSTIN:</label>
+                    <div class="value-box">
+                        <?= data.consignorGst ?>
+                    </div>
+                </div>
+            </div>
+            <div class="party-box">
+                <h3>CONSIGNEE</h3>
+                <div class="field-group">
+                    <label>Name:</label>
+                    <div class="value-box">
+                        <?= data.consigneeName ?>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label>Address:</label>
+                    <div class="value-box" style="height: auto; min-height: 40px; white-space: pre-wrap;">
+                        <?= data.consigneeAddress ?>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label>Mobile:</label>
+                    <div class="value-box">
+                        <?= data.consigneeMobile ?>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label>GSTIN:</label>
+                    <div class="value-box">
+                        <?= data.consigneeGst ?>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Items Table -->
+        <section class="items-section">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Packages</th>
+                        <th>Description (Said to Contain)</th>
+                        <th>HSN Code</th>
+                        <th>Actual Weight</th>
+                        <th>Charged Weight</th>
+                        <th>Rate</th>
+                        <th>Value (Rs.)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <? for(var i = 0; i < data.items.length; i++) { ?>
+                    <tr>
+                        <td>
+                            <?= data.items[i].packages ?>
+                        </td>
+                        <td>
+                            <?= data.items[i].description ?>
+                        </td>
+                        <td>
+                            <?= data.items[i].hsn ?>
+                        </td>
+                        <td>
+                            <?= data.items[i].actualWeight ?>
+                        </td>
+                        <td>
+                            <?= data.items[i].chargedWeight ?>
+                        </td>
+                        <td>
+                            <?= data.items[i].rate ?>
+                        </td>
+                        <td>
+                            <?= data.items[i].value ?>
+                        </td>
+                    </tr>
+                    <? } ?>
+                    <!-- Fill empty rows if needed for look -->
+                    <? for(var j = data.items.length; j < 5; j++) { ?>
+                    <tr>
+                        <td>&nbsp;</td>
+                        <td>&nbsp;</td>
+                        <td>&nbsp;</td>
+                        <td>&nbsp;</td>
+                        <td>&nbsp;</td>
+                        <td>&nbsp;</td>
+                        <td>&nbsp;</td>
+                    </tr>
+                    <? } ?>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Charges & Totals -->
+        <section class="charges-section">
+            <div class="charges-grid">
+                <div class="charges-row-wrapper">
+                    <div class="charge-item">
+                        <label>Freight:</label>
+                        <div class="value-box">
+                            <?= data.freight ?>
+                        </div>
+                    </div>
+                    <div class="charge-item">
+                        <label>Hamali:</label>
+                        <div class="value-box">
+                            <?= data.hamali ?>
+                        </div>
+                    </div>
+                    <div class="charge-item">
+                        <label>Door Col:</label>
+                        <div class="value-box">
+                            <?= data.doorCollection ?>
+                        </div>
+                    </div>
+                    <div class="charge-item">
+                        <label>Door Del:</label>
+                        <div class="value-box">
+                            <?= data.doorDelivery ?>
+                        </div>
+                    </div>
+                    <div class="charge-item">
+                        <label>Other:</label>
+                        <div class="value-box">
+                            <?= data.otherCharges ?>
+                        </div>
+                    </div>
+                    <div class="charge-item total-row">
+                        <label>Sub Total:</label>
+                        <div class="value-box">
+                            <?= data.subTotal ?>
+                        </div>
+                    </div>
+                    <div class="charge-item">
+                        <label>GST %:</label>
+                        <div class="value-box">
+                            <?= data.gstRate ?>
+                        </div>
+                    </div>
+                    <div class="charge-item">
+                        <label>GST Amt:</label>
+                        <div class="value-box">
+                            <?= data.gstAmount ?>
+                        </div>
+                    </div>
+                    <div class="charge-item grand-total-row">
+                        <label>TOTAL:</label>
+                        <div class="value-box">
+                            <?= data.grandTotal ?>
+                        </div>
+                    </div>
+                </div>
+                <p><strong>Terms & Conditions:</strong></p>
+                <small>The court in Mysore City alone shall have jurisdiction in respect of the claims and matters
+                    arising under the consignment or of the goods entrusted for Transport. GST will be deposited by the
+                    service recipient under Reverse Charge Mechanism (RCM).</small>
+            </div>
+            <div class="signatures">
+                <div class="sig-box">
+                    <p>Signature of Consignor / Consignee</p>
+                </div>
+                <div class="sig-box sig-right">
+                    <p><strong>For DL LOGISTIC SOLUTIONS</strong></p>
+                    <br><br>
+                    <p>Authorised Signatory</p>
+                </div>
+            </div>
+            </footer>
+    </div>
+</body>
+
+</html>

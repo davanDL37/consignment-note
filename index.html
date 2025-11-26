@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DL Logistic Solutions - Consignment Note</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <form id="consignmentForm">
+            <!-- Header Section -->
+            <header class="header-section">
+                <div class="logo-area">
+                    <!-- Placeholder for Logo if needed, using text for now as per image -->
+                    <div class="logo-text">
+                        <h1>DL LOGISTIC SOLUTIONS</h1>
+                        <p>ONE STEP SOLUTIONS FOR LOGISTICS</p>
+                    </div>
+                </div>
+                <div class="company-details">
+                    <p># 304, Opp. KHB Colony, Near Karnataka Bank, Hunsur-Mercara Road, Hootagalli</p>
+                    <p><strong>MYSORE-570018.</strong></p>
+                    <p>Mob: 8970707766, E-mail: mysore.dllogisticsolutions@gmail.com</p>
+                    <p><strong>PAN INDIA SERVICE FOR FTL/LCV/PART LOADS</strong></p>
+                </div>
+                <div class="tax-header">
+                    <h3>TAX INVOICE BILL OF SUPPLY / CONSIGNMENT NOTE</h3>
+                </div>
+            </header>
+
+            <!-- Document Info -->
+            <section class="doc-info-grid">
+                <div class="field-group">
+                    <label>Consignment Note No / GR No:</label>
+                    <input type="text" name="grNo" placeholder="Auto-generated if empty">
+                </div>
+                <div class="field-group">
+                    <label>Date:</label>
+                    <input type="date" name="date" required>
+                </div>
+                <div class="field-group">
+                    <label>E-Way Bill No:</label>
+                    <input type="text" name="ewayBillNo">
+                </div>
+                <div class="field-group">
+                    <label>Expiry Date:</label>
+                    <input type="date" name="expiryDate">
+                </div>
+                <div class="field-group">
+                    <label>Invoice No:</label>
+                    <input type="text" name="invoiceNo">
+                </div>
+                <div class="field-group">
+                    <label>Truck No:</label>
+                    <input type="text" name="truckNo">
+                </div>
+            </section>
+
+            <!-- Route Info -->
+            <section class="route-info-grid">
+                <div class="field-group">
+                    <label>From:</label>
+                    <input type="text" name="fromCity" required>
+                </div>
+                <div class="field-group">
+                    <label>To:</label>
+                    <input type="text" name="toCity" required>
+                </div>
+            </section>
+
+            <!-- Parties -->
+            <section class="parties-grid">
+                <div class="party-box">
+                    <h3>CONSIGNOR</h3>
+                    <div class="field-group">
+                        <label>Name:</label>
+                        <input type="text" name="consignorName" required>
+                    </div>
+                    <div class="field-group">
+                        <label>Address:</label>
+                        <textarea name="consignorAddress" rows="3"></textarea>
+                    </div>
+                    <div class="field-group">
+                        <label>Mobile:</label>
+                        <input type="tel" name="consignorMobile">
+                    </div>
+                    <div class="field-group">
+                        <label>GSTIN:</label>
+                        <input type="text" name="consignorGst">
+                    </div>
+                </div>
+                <div class="party-box">
+                    <h3>CONSIGNEE</h3>
+                    <div class="field-group">
+                        <label>Name:</label>
+                        <input type="text" name="consigneeName" required>
+                    </div>
+                    <div class="field-group">
+                        <label>Address:</label>
+                        <textarea name="consigneeAddress" rows="3"></textarea>
+                    </div>
+                    <div class="field-group">
+                        <label>Mobile:</label>
+                        <input type="tel" name="consigneeMobile">
+                    </div>
+                    <div class="field-group">
+                        <label>GSTIN:</label>
+                        <input type="text" name="consigneeGst">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Items Table -->
+            <section class="items-section">
+                <table id="itemsTable">
+                    <thead>
+                        <tr>
+                            <th>Packages</th>
+                            <th>Description (Said to Contain)</th>
+                            <th>HSN Code</th>
+                            <th>Actual Weight</th>
+                            <th>Charged Weight</th>
+                            <th>Rate</th>
+                            <th>Value (Rs.)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Rows will be added by JS -->
+                    </tbody>
+                </table>
+                <button type="button" id="addItemBtn" class="btn-secondary">+ Add Item</button>
+            </section>
+
+            <!-- Charges & Totals -->
+            <section class="charges-section">
+                <div class="charges-grid">
+                    <div class="charge-row">
+                        <label>Freight:</label>
+                        <input type="number" name="freight" class="calc-input" step="0.01">
+                    </div>
+                    <div class="charge-row">
+                        <label>Hamali / Loading:</label>
+                        <input type="number" name="hamali" class="calc-input" step="0.01">
+                    </div>
+                    <div class="charge-row">
+                        <label>Door Collection:</label>
+                        <input type="number" name="doorCollection" class="calc-input" step="0.01">
+                    </div>
+                    <div class="charge-row">
+                        <label>Door Delivery:</label>
+                        <input type="number" name="doorDelivery" class="calc-input" step="0.01">
+                    </div>
+                    <div class="charge-row">
+                        <label>Other Charges:</label>
+                        <input type="number" name="otherCharges" class="calc-input" step="0.01">
+                    </div>
+                    <div class="charge-row total-row">
+                        <label>Sub Total:</label>
+                        <input type="number" name="subTotal" readonly>
+                    </div>
+                    <div class="charge-row">
+                        <label>GST (%):</label>
+                        <input type="number" name="gstRate" class="calc-input" placeholder="e.g. 18">
+                    </div>
+                    <div class="charge-row">
+                        <label>GST Amount:</label>
+                        <input type="number" name="gstAmount" readonly>
+                    </div>
+                    <div class="charge-row grand-total-row">
+                        <label>GRAND TOTAL:</label>
+                        <input type="number" name="grandTotal" readonly>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Payment & Liability -->
+            <section class="payment-liability-section">
+                <div class="payment-type">
+                    <h3>Payment Type</h3>
+                    <label><input type="radio" name="paymentType" value="Paid"> Paid</label>
+                    <label><input type="radio" name="paymentType" value="To Pay"> To Pay</label>
+                    <label><input type="radio" name="paymentType" value="TBB"> TBB</label>
+                </div>
+                <div class="liability">
+                    <h3>Person Liable to Pay GST</h3>
+                    <label><input type="radio" name="liableParty" value="Consignor"> Consignor</label>
+                    <label><input type="radio" name="liableParty" value="Consignee"> Consignee</label>
+                    <label><input type="radio" name="liableParty" value="Other"> Other</label>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="form-footer">
+                <div class="terms">
+                    <p><strong>Terms & Conditions:</strong></p>
+                    <small>The court in Mysore City alone shall have jurisdiction in respect of the claims and matters
+                        arising under the consignment or of the goods entrusted for Transport. GST will be deposited by
+                        the service recipient under Reverse Charge Mechanism (RCM).</small>
+                </div>
+                <div class="signatures">
+                    <div class="sig-box">
+                        <p>Signature of Consignor / Consignee</p>
+                    </div>
+                    <div class="sig-box">
+                        <p><strong>For DL LOGISTIC SOLUTIONS</strong></p>
+                        <br><br>
+                        <p>Authorised Signatory</p>
+                    </div>
+                </div>
+            </footer>
+
+            <div class="actions">
+                <button type="submit" class="btn-primary">Submit & Generate PDF</button>
+                <button type="button" class="btn-secondary" onclick="window.print()">Print Form</button>
+            </div>
+        </form>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
